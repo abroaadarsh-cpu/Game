@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Touch Battle 🎮</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#090d20,#25104b,#082b42);
+    color:white;
+}
+
+button{
+    font-family:inherit;
+    cursor:pointer;
+}
+
+header{
+    text-align:center;
+    padding:22px 10px;
+    background:#080b18;
+}
+
+header h1{
+    margin:0;
+    font-size:32px;
+}
+
+header p{
+    margin:7px 0 0;
+    color:#bfc7ff;
+}
+
+.container{
+    width:94%;
+    max-width:1100px;
+    margin:auto;
+}
+
+h2{
+    margin-bottom:12px;
+}
+
+.games{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:14px;
+    padding-bottom:25px;
+}
+
+.card{
+    background:rgba(255,255,255,.09);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:20px;
+    padding:18px;
+}
+
+.icon{
+    font-size:48px;
+}
+
+.card h3{
+    margin:8px 0;
+}
+
+.card p{
+    color:#c7cbea;
+    font-size:14px;
+    min-height:55px;
+}
+
+.play{
+    width:100%;
+    padding:13px;
+    border:0;
+    border-radius:14px;
+    color:white;
+    font-size:17px;
+    font-weight:bold;
+    background:linear-gradient(90deg,#6c5ce7,#00cec9);
+}
+
+.players{
+    color:#70ffc0;
+    font-size:13px;
+    margin-bottom:10px;
+}
+
+/* GAME */
+
+#gameScreen{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#070a17;
+    z-index:100;
+    overflow:auto;
+}
+
+.topbar{
+    height:65px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:8px 12px;
+    background:#0c1024;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.back{
+    border:0;
+    background:#252b4b;
+    color:white;
+    border-radius:12px;
+    padding:10px 14px;
+}
+
+#gameTitle{
+    font-size:20px;
+}
+
+#game{
+    display:block;
+    width:96%;
+    max-width:1000px;
+    height:auto;
+    margin:12px auto;
+    background:#151b35;
+    border:2px solid #343c6c;
+    border-radius:18px;
+}
+
+.controls{
+    width:96%;
+    max-width:1000px;
+    margin:auto;
+}
+
+.playerControls{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:8px;
+}
+
+.action{
+    min-height:65px;
+    border:0;
+    border-radius:17px;
+    color:white;
+    font-size:17px;
+    font-weight:bold;
+}
+
+.p1{background:#1976ff}
+.p2{background:#e53935}
+.p3{background:#16a34a}
+.p4{background:#f59e0b}
+.p5{background:#a855f7}
+.p6{background:#06b6d4}
+
+.info{
+    background:#111731;
+    border-radius:16px;
+    padding:13px;
+    margin:12px 0 25px;
+    color:#dce0ff;
+}
+
+#message{
+    color:#7fffc0;
+    font-weight:bold;
+}
+
+/* LUDO */
+
+.ludoControls{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+}
+
+.hidden{
+    display:none!important;
+}
+
+@media(max-width:500px){
+    header h1{font-size:27px}
+    .games{grid-template-columns:1fr 1fr}
+    .card{padding:13px}
+    .icon{font-size:38px}
+    .card p{font-size:12px}
+    .play{font-size:14px}
+}
+
+@media(max-width:360px){
+    .games{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎮 TOUCH BATTLE</h1>
+    <p>Multiplayer games • One phone • Touch only</p>
+</header>
+
+<div class="container">
+
+<h2>👥 2 Players</h2>
+<div class="games">
+    <GameCard>
+        <div class="card">
+            <div class="icon">🐔</div>
+            <h3>Chicken Jump</h3>
+            <p>Jump over obstacles and survive longer than your opponent.</p>
+            <div class="players">1–4 Players</div>
+            <button class="play" onclick="startGame('chicken')">PLAY</button>
+        </div>
+    </GameCard>
+
+    <div class="card">
+        <div class="icon">🔄</div>
+        <h3>Gravity Run</h3>
+        <p>Flip between floor and ceiling to avoid obstacles.</p>
+        <div class="players">1–4 Players</div>
+        <button class="play" onclick="startGame('gravity')">PLAY</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">⚡</div>
+        <h3>Spike Attacks</h3>
+        <p>Dodge incoming spikes and become the last survivor.</p>
+        <div class="players">1–4 Players</div>
+        <button class="play" onclick="startGame('spikes')">PLAY</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">🌀</div>
+        <h3>Spin War</h3>
+        <p>Push your opponents off the arena.</p>
+        <div class="players">2–4 Players</div>
+        <button class="play" onclick="startGame('spin')">PLAY</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">🐘</div>
+        <h3>Animal Stack</h3>
+        <p>Drop animals carefully and build the tallest tower.</p>
+        <div class="players">1–4 Players</div>
+        <button class="play" onclick="startGame('stack')">PLAY</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">🎲</div>
+        <h3>Ludo</h3>
+        <p>Race your pieces around the board.</p>
+        <div class="players">2–6 Players</div>
+        <button class="play" onclick="startGame('ludo')">PLAY</button>
+    </div>
+</div>
+
+<h2>👥 3 Players</h2>
+<div class="games">
+    <div class="card">
+        <div class="icon">🐔</div>
+        <h3>Chicken Jump</h3>
+        <p>Three-player survival race.</p>
+        <div class="players">3 Players</div>
+        <button class="play" onclick="startGame('chicken',3)">PLAY</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">🌀</div>
+        <h3>Spin War</h3>
+        <p>Battle together in one arena.</p>
+        <div class="players">3 Players</div>
+        <button class="play" onclick="startGame('spin',3)">PLAY</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">🎲</div>
+        <h3>Ludo</h3>
+        <p>Three-player Ludo.</p>
+        <div class="players">3 Players</div>
+        <button class="play" onclick="startGame('ludo',3)">PLAY</button>
+    </div>
+</div>
+
+<h2>👥 4 Players</h2>
+<div class="games">
+    <div class="card">
+        <div class="icon">🐔</div>
+        <h3>Chicken Jump</h3>
+        <p>Four chickens compete for survival.</p>
+        <div class="players">4 Players</div>
+        <button class="play" onclick="startGame('chicken',4)">PLAY</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">🔄</div>
+        <h3>Gravity Run</h3>
+        <p>Four-lane gravity survival.</p>
+        <div class="players">4 Players</div>
+        <button class="play" onclick="startGame('gravity',4)">PLAY</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">⚡</div>
+        <h3>Spike Attacks</h3>
+        <p>Four-player reflex challenge.</p>
+        <div class="players">4 Players</div>
+        <button class="play" onclick="startGame('spikes',4)">PLAY</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">🌀</div>
+        <h3>Spin War</h3>
+        <p>Four players fight on one platform.</p>
+        <div class="players">4 Players</div>
+        <button class="play" onclick="startGame('spin',4)">PLAY</button>
+    </div>
+
+    <div class="card">
+        <div class="icon">🐘</div>
+        <h3>Animal Stack</h3>
+        <p>Four separate towers.</p>
+        <div class="players">4 Players</div>
+        <button class="play" onclick="startGame('stack',4)">PLAY</button>
+    </div>
+</div>
+
+<h2>👥 5 Players</h2>
+<div class="games">
+    <div class="card">
+        <div class="icon">🎲</div>
+        <h3>Ludo</h3>
+        <p>Five-player Ludo.</p>
+        <div class="players">5 Players</div>
+        <button class="play" onclick="startGame('ludo',5)">PLAY</button>
+    </div>
+</div>
+
+<h2>👥 6 Players</h2>
+<div class="games">
+    <div class="card">
+        <div class="icon">🎲</div>
+        <h3>Ludo</h3>
+        <p>Six players on one phone.</p>
+        <div class="players">6 Players</div>
+        <button class="play" onclick="startGame('ludo',6)">PLAY</button>
+    </div>
+</div>
+
+</div>
+
+<!-- GAME SCREEN -->
+
+<div id="gameScreen">
+
+    <div class="topbar">
+        <button class="back" onclick="closeGame()">← BACK</button>
+        <strong id="gameTitle">GAME</strong>
+        <span id="gameEmoji">🎮</span>
+    </div>
+
+    <canvas id="game" width="900" height="520"></canvas>
+
+    <div class="controls">
+
+        <div id="playerControls" class="playerControls"></div>
+
+        <div id="ludoControls" class="ludoControls hidden"></div>
+
+        <div class="info">
+            <div id="message">Ready!</div>
+            <br>
+            <button class="play" onclick="restartCurrentGame()">🔄 RESTART</button>
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let gameType="";
+let players=2;
+let running=false;
+let animation;
+let lastTime=0;
+let score=0;
+
+const colors=[
+"#2196f3",
+"#ef4444",
+"#22c55e",
+"#f59e0b",
+"#a855f7",
+"#06b6d4"
+];
+
+function startGame(type,count=2){
+
+    gameType=type;
+
+    if(type==="ludo"){
+        players=Math.max(2,Math.min(6,count));
+    }else{
+        players=Math.max(1,Math.min(4,count));
+    }
+
+    document.getElementById("gameScreen").style.display="block";
+
+    const names={
+        chicken:"Chicken Jump",
+        gravity:"Gravity Run",
+        spikes:"Spike Attacks",
+        spin:"Spin War",
+        stack:"Animal Stack",
+        ludo:"Ludo"
+    };
+
+    const emojis={
+        chicken:"🐔",
+        gravity:"🔄",
+        spikes:"⚡",
+        spin:"🌀",
+        stack:"🐘",
+        ludo:"🎲"
+    };
+
+    document.getElementById("gameTitle").textContent=names[type];
+    document.getElementById("gameEmoji").textContent=emojis[type];
+
+    cancelAnimationFrame(animation);
+
+    if(type==="chicken") initChicken();
+    if(type==="gravity") initGravity();
+    if(type==="spikes") initSpikes();
+    if(type==="spin") initSpin();
+    if(type==="stack") initStack();
+    if(type==="ludo") initLudo();
+}
+
+function closeGame(){
+    running=false;
+    cancelAnimationFrame(animation);
+    document.getElementById("gameScreen").style.display="none";
+}
+
+function restartCurrentGame(){
+    startGame(gameType,players);
+}
+
+function vibrate(ms=40){
+    if(navigator.vibrate) navigator.vibrate(ms);
+}
+
+function setMessage(text){
+    document.getElementById("message").textContent=text;
+}
+
+function controls(buttons){
+
+    const box=document.getElementById("playerControls");
+    box.classList.remove("hidden");
+    document.getElementById("ludoControls").classList.add("hidden");
+    box.innerHTML="";
+
+    buttons.forEach((text,i)=>{
+
+        const b=document.createElement("button");
+        b.className="action p"+(i+1);
+        b.textContent="P"+(i+1)+"  "+text;
+
+        b.addEventListener("pointerdown",e=>{
+            e.preventDefault();
+            vibrate();
+            action(i);
+        });
+
+        box.appendChild(b);
+    });
+}
+
+
+/* =========================
+   CHICKEN JUMP
+========================= */
+
+let chickens=[];
+let chickenObs=[];
+let chickenTime=0;
+
+function initChicken(){
+
+    score=0;
+    chickenTime=0;
+
+    chickens=[];
+
+    for(let i=0;i<players;i++){
+        chickens.push({
+            x:100,
+            y:0,
+            vy:0,
+            alive:true,
+            jump:false,
+            score:0
+        });
+    }
+
+    chickenObs=[];
+    running=true;
+
+    controls(Array(players).fill("JUMP"));
+
+    setMessage("Jump over the rocks and cacti!");
+
+    lastTime=performance.now();
+    animation=requestAnimationFrame(chickenLoop);
+}
+
+function chickenJump(i){
+
+    if(!chickens[i]||!chickens[i].alive)return;
+
+    if(chickens[i].y===0){
+        chickens[i].vy=-12;
+        vibrate(30);
+    }
+}
+
+function action(i){
+
+    if(gameType==="chicken") chickenJump(i);
+
+    if(gameType==="gravity") gravityFlip(i);
+
+    if(gameType==="spikes") spikeDodge(i);
+
+    if(gameType==="spin") spinDash(i);
+
+    if(gameType==="stack") dropAnimal(i);
+
+    if(gameType==="ludo") ludoRoll();
+}
+
+function chickenLoop(t){
+
+    if(!running)return;
+
+    const dt=Math.min((t-lastTime)/16,2);
+    lastTime=t;
+
+    chickenTime+=dt;
+
+    let speed=6+chickenTime/100;
+
+    if(Math.random()<0.018*dt){
+        chickenObs.push({
+            x:canvas.width+20,
+            lane:Math.floor(Math.random()*players),
+            type:Math.random()<.5?"🌵":"🪨"
+        });
+    }
+
+    for(const o of chickenObs){
+        o.x-=speed*dt;
+    }
+
+    for(const c of chickens){
+
+        if(!c.alive)continue;
+
+        c.y+=c.vy*dt;
+        c.vy+=.65*dt;
+
+        if(c.y>0){
+            c.y=Math.max(0,c.y);
+        }
+
+        c.score+=dt;
+
+        for(const o of chickenObs){
+
+            if(o.lane<players){
+
+                const cx=120;
+                const cy=120+o.lane*95;
+
+                if(
+                    Math.abs(o.x-cx)<35 &&
+                    Math.abs((cy-c.y)-cy)<1 &&
+                    c.y<35
+                ){
+                    if(o.x<155&&o.x>85){
+                        c.alive=false;
+                        vibrate(200);
+                    }
+                }
+            }
+        }
+    }
+
+    chickenObs=chickenObs.filter(o=>o.x>-50);
+
+    drawChicken();
+
+    const alive=chickens.filter(c=>c.alive);
+
+    if(alive.length<=1){
+
+        running=false;
+
+        if(alive.length===1){
+            setMessage("🏆 Player "+(chickens.indexOf(alive[0])+1)+" WINS!");
+        }else{
+            setMessage("Everyone is OUT!");
+        }
+
+        drawChicken();
+        return;
+    }
+
+    animation=requestAnimationFrame(chickenLoop);
+}
+
+function drawChicken(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="#77c8ff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    for(let i=0;i<players;i++){
+
+        const y=60+i*105;
+
+        ctx.fillStyle=i%2?"#ffd978":"#8fdf6b";
+        ctx.fillRect(0,y,canvas.width,95);
+
+        ctx.strokeStyle="#ffffff55";
+        ctx.strokeRect(0,y,canvas.width,95);
+
+        ctx.fillStyle=colors[i];
+        ctx.font="bold 22px Arial";
+        ctx.fillText("P"+(i+1),20,y+30);
+
+        if(chickens[i].alive){
+            ctx.font="48px Arial";
+            ctx.fillText("🐔",100,y+70-chickens[i].y);
+        }else{
+            ctx.font="35px Arial";
+            ctx.fillText("💥 OUT",85,y+55);
+        }
+    }
+
+    for(const o of chickenObs){
+        const y=60+o.lane*105;
+        ctx.font="42px Arial";
+        ctx.fillText(o.type,o.x,y+70);
+    }
+}
+
+
+/* =========================
+   GRAVITY RUN
+========================= */
+
+let gravityPlayers=[];
+let gravityObs=[];
+let gravityTime=0;
+
+function initGravity(){
+
+    gravityTime=0;
+    gravityObs=[];
+
+    gravityPlayers=[];
+
+    for(let i=0;i<players;i++){
+        gravityPlayers.push({
+            side:0,
+            alive:true
+        });
+    }
+
+    running=true;
+
+    controls(Array(players).fill("FLIP"));
+
+    setMessage("Tap FLIP to switch floor and ceiling.");
+
+    lastTime=performance.now();
+    animation=requestAnimationFrame(gravityLoop);
+}
+
+function gravityFlip(i){
+
+    if(!gravityPlayers[i]?.alive)return;
+
+    gravityPlayers[i].side=
+        gravityPlayers[i].side?0:1;
+
+    vibrate(30);
+}
+
+function gravityLoop(t){
+
+    if(!running)return;
+
+    const dt=Math.min((t-lastTime)/16,2);
+    lastTime=t;
+
+    gravityTime+=dt;
+
+    const speed=5+gravityTime/150;
+
+    if(Math.random()<.02*dt){
+
+        gravityObs.push({
+            x:canvas.width,
+            lane:Math.floor(Math.random()*players),
+            side:Math.random()<.5?0:1
+        });
+    }
+
+    for(const o of gravityObs){
+        o.x-=speed*dt;
+    }
+
+    for(let i=0;i<players;i++){
+
+        const p=gravityPlayers[i];
+
+        if(!p.alive)continue;
+
+        for(const o of gravityObs){
+
+            if(
+                o.lane===i &&
+                o.side===p.side &&
+                o.x<145 &&
+                o.x>85
+            ){
+                p.alive=false;
+                vibrate(200);
+            }
+        }
+    }
+
+    gravityObs=gravityObs.filter(o=>o.x>-50);
+
+    drawGravity();
+
+    const alive=gravityPlayers.filter(p=>p.alive);
+
+    if(alive.length<=1){
+
+        running=false;
+
+        if(alive.length){
+            setMessage(
+                "🏆 Player "+
+                (gravityPlayers.indexOf(alive[0])+1)+
+                " WINS!"
+            );
+        }else{
+            setMessage("Everyone crashed!");
+        }
+
+        return;
+    }
+
+    animation=requestAnimationFrame(gravityLoop);
+}
+
+function drawGravity(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="#161d3a";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    for(let i=0;i<players;i++){
+
+        const top=50+i*115;
+
+        ctx.strokeStyle="#ffffff33";
+        ctx.strokeRect(0,top,canvas.width,105);
+
+        ctx.fillStyle="#242e56";
+        ctx.fillRect(0,top,canvas.width,105);
+
+        ctx.fillStyle="#80aaff";
+        ctx.fillRect(0,top+8,canvas.width,7);
+
+        ctx.fillStyle="#80aaff";
+        ctx.fillRect(0,top+90,canvas.width,7);
+
+        const p=gravityPlayers[i];
+
+        if(p.alive){
+
+            const y=p.side?top+25:top+65;
+
+            ctx.font="40px Arial";
+            ctx.fillText("🏃",100,y);
+        }else{
+            ctx.font="30px Arial";
+            ctx.fillText("💥 CRASH",70,top+58);
+        }
+
+        ctx.fillStyle=colors[i];
+        ctx.font="bold 20px Arial";
+        ctx.fillText("P"+(i+1),20,top+55);
+    }
+
+    for(const o of gravityObs){
+
+        const top=50+o.lane*115;
+        const y=o.side?top+20:top+70;
+
+        ctx.font="35px Arial";
+        ctx.fillText("🔺",o.x,y);
+    }
+}
+
+
+/* =========================
+   SPIKE ATTACKS
+========================= */
+
+let spikePlayers=[];
+let spikes=[];
+let spikeTime=0;
+
+function initSpikes(){
+
+    spikeTime=0;
+    spikes=[];
+
+    spikePlayers=[];
+
+    for(let i=0;i<players;i++){
+        spikePlayers.push({
+            y:0,
+            dodge:0,
+            alive:true,
+            score:0
+        });
+    }
+
+    running=true;
+
+    controls(Array(players).fill("DODGE"));
+
+    setMessage("Tap DODGE when the spike arrives.");
+
+    lastTime=performance.now();
+    animation=requestAnimationFrame(spikeLoop);
+}
+
+function spikeDodge(i){
+
+    if(!spikePlayers[i]?.alive)return;
+
+    spikePlayers[i].dodge=.28;
+    vibrate(25);
+}
+
+function spikeLoop(t){
+
+    if(!running)return;
+
+    const dt=Math.min((t-lastTime)/1000,.05);
+    lastTime=t;
+
+    spikeTime+=dt;
+
+    if(Math.random()<dt*(1.2+spikeTime/25)){
+
+        spikes.push({
+            x:canvas.width+30,
+            lane:Math.floor(Math.random()*players)
+        });
+    }
+
+    for(const s of spikes){
+        s.x-=220*dt;
+    }
+
+    for(const p of spikePlayers){
+
+        p.dodge=Math.max(0,p.dodge-dt);
+
+        if(p.alive)p.score+=dt;
+    }
+
+    for(const s of spikes){
+
+        if(s.x<150&&s.x>80){
+
+            const p=spikePlayers[s.lane];
+
+            if(p.alive&&p.dodge<=0){
+
+                p.alive=false;
+                vibrate(200);
+            }
+        }
+    }
+
+    spikes=spikes.filter(s=>s.x>-50);
+
+    drawSpikes();
+
+    const alive=spikePlayers.filter(p=>p.alive);
+
+    if(alive.length<=1){
+
+        running=false;
+
+        if(alive.length){
+            setMessage(
+                "🏆 Player "+
+                (spikePlayers.indexOf(alive[0])+1)+
+                " WINS!"
+            );
+        }else{
+            setMessage("Everyone was hit!");
+        }
+
+        return;
+    }
+
+    animation=requestAnimationFrame(spikeLoop);
+}
+
+function drawSpikes(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="#18132d";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    for(let i=0;i<players;i++){
+
+        const y=60+i*105;
+
+        ctx.fillStyle=i%2?"#29203d":"#20294b";
+        ctx.fillRect(0,y,canvas.width,95);
+
+        ctx.fillStyle=colors[i];
+        ctx.font="bold 20px Arial";
+        ctx.fillText("P"+(i+1),20,y+30);
+
+        const p=spikePlayers[i];
+
+        if(p.alive){
+
+            ctx.font="42px Arial";
+
+            if(p.dodge>0){
+                ctx.fillText("🧍‍♂️",100,y+65);
+                ctx.fillText("💨",135,y+65);
+            }else{
+                ctx.fillText("🧍",100,y+65);
+            }
+
+        }else{
+            ctx.font="30px Arial";
+            ctx.fillText("💥 OUT",80,y+58);
+        }
+    }
+
+    for(const s of spikes){
+
+        const y=60+s.lane*105;
+
+        ctx.font="40px Arial";
+        ctx.fillText("📍",s.x,y+65);
+    }
+}
+
+
+/* =========================
+   SPIN WAR
+========================= */
+
+let spinPlayers=[];
+let spinTime=0;
+
+function initSpin(){
+
+    spinTime=0;
+
+    spinPlayers=[];
+
+    const cx=450;
+    const cy=260;
+    const r=130;
+
+    for(let i=0;i<players;i++){
+
+        const a=i*Math.PI*2/players;
+
+        spinPlayers.push({
+            x:cx+Math.cos(a)*r,
+            y:cy+Math.sin(a)*r,
+            vx:0,
+            vy:0,
+            alive:true,
+            dash:0
+        });
+    }
+
+    running=true;
+
+    controls(Array(players).fill("SPIN"));
+
+    setMessage("Spin into opponents and push them out!");
+
+    lastTime=performance.now();
+    animation=requestAnimationFrame(spinLoop);
+}
+
+function spinDash(i){
+
+    const p=spinPlayers[i];
+
+    if(!p||!p.alive)return;
+
+    const cx=450;
+    const cy=260;
+
+    let dx=p.x-cx;
+    let dy=p.y-cy;
+
+    const len=Math.sqrt(dx*dx+dy*dy)||1;
+
+    p.vx+=(dx/len)*7;
+    p.vy+=(dy/len)*7;
+    p.dash=.3;
+
+    vibrate(40);
+}
+
+function spinLoop(t){
+
+    if(!running)return;
+
+    const dt=Math.min((t-lastTime)/16,2);
+    lastTime=t;
+
+    spinTime+=dt;
+
+    const cx=450;
+    const cy=260;
+
+    let arenaR=Math.max(105,180-spinTime*.04);
+
+    for(const p of spinPlayers){
+
+        if(!p.alive)continue;
+
+        p.x+=p.vx*dt;
+        p.y+=p.vy*dt;
+
+        p.vx*=.95;
+        p.vy*=.95;
+
+        p.dash=Math.max(0,p.dash-dt);
+
+        const dx=p.x-cx;
+        const dy=p.y-cy;
+        const d=Math.sqrt(dx*dx+dy*dy);
+
+        if(d>arenaR){
+
+            p.alive=false;
+            vibrate(200);
+        }
+    }
+
+    for(let a=0;a<players;a++){
+
+        for(let b=a+1;b<players;b++){
+
+            const A=spinPlayers[a];
+            const B=spinPlayers[b];
+
+            if(!A.alive||!B.alive)continue;
+
+            const dx=B.x-A.x;
+            const dy=B.y-A.y;
+            const d=Math.sqrt(dx*dx+dy*dy)||1;
+
+            if(d<55){
+
+                const force=2;
+
+                B.vx+=(dx/d)*force;
+                B.vy+=(dy/d)*force;
+
+                A.vx-=(dx/d)*force;
+                A.vy-=(dy/d)*force;
+            }
+        }
+    }
+
+    drawSpin(arenaR);
+
+    const alive=spinPlayers.filter(p=>p.alive);
+
+    if(alive.length<=1){
+
+        running=false;
+
+        if(alive.length){
+            setMessage(
+                "🏆 Player "+
+                (spinPlayers.indexOf(alive[0])+1)+
+                " WINS!"
+            );
+        }else{
+            setMessage("Everyone fell!");
+        }
+
+        return;
+    }
+
+    animation=requestAnimationFrame(spinLoop);
+}
+
+function drawSpin(r){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="#11162c";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.beginPath();
+    ctx.arc(450,260,r,0,Math.PI*2);
+
+    ctx.fillStyle="#26315b";
+    ctx.fill();
+
+    ctx.strokeStyle="#6575c9";
+    ctx.lineWidth=5;
+    ctx.stroke();
+
+    for(let i=0;i<players;i++){
+
+        const p=spinPlayers[i];
+
+        if(!p.alive)continue;
+
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,28,0,Math.PI*2);
+
+        ctx.fillStyle=colors[i];
+        ctx.fill();
+
+        ctx.font="25px Arial";
+        ctx.textAlign="center";
+        ctx.textBaseline="middle";
+        ctx.fillText("🌀",p.x,p.y);
+
+        if(p.dash>0){
+            ctx.strokeStyle="white";
+            ctx.lineWidth=4;
+            ctx.stroke();
+        }
+    }
+
+    ctx.textAlign="left";
+    ctx.textBaseline="alphabetic";
+}
+
+
+/* =========================
+   ANIMAL STACK
+========================= */
+
+let stacks=[];
+let falling=[];
+let stackScore=[];
+
+function initStack(){
+
+    stacks=[];
+    falling=[];
+    stackScore=[];
+
+    for(let i=0;i<players;i++){
+
+        stacks.push([]);
+
+        stackScore.push(0);
+
+        falling.push({
+            x:100+i*200,
+            dir:1,
+            speed:3,
+            active:true
+        });
+    }
+
+    running=true;
+
+    controls(Array(players).fill("DROP"));
+
+    setMessage("Tap DROP when the animal is centered!");
+
+    lastTime=performance.now();
+    animation=requestAnimationFrame(stackLoop);
+}
+
+function dropAnimal(i){
+
+    if(!falling[i]?.active)return;
+
+    const x=falling[i].x;
+    const center=100+i*200;
+
+    const distance=Math.abs(x-center);
+
+    if(distance<35){
+
+        stacks[i].push({
+            x:x,
+            y:430-stacks[i].length*35
+        });
+
+        stackScore[i]++;
+
+        falling[i].speed+=.25;
+
+        vibrate(30);
+
+    }else if(distance<70){
+
+        stacks[i].push({
+            x:x,
+            y:430-stacks[i].length*35
+        });
+
+        stackScore[i]++;
+
+        falling[i].speed+=.4;
+
+    }else{
+
+        falling[i].active=false;
+        vibrate(200);
+
+        checkStackWinner();
+    }
+}
+
+function stackLoop(t){
+
+    if(!running)return;
+
+    const dt=Math.min((t-lastTime)/16,2);
+    lastTime=t;
+
+    for(const f of falling){
+
+        if(!f.active)continue;
+
+        f.x+=f.dir*f.speed*dt;
+
+        if(f.x>180+Math.floor(f.x/200)*0){
+            if(f.x>canvas.width-50)f.dir=-1;
+        }
+
+        if(f.x<50)f.dir=1;
+    }
+
+    drawStack();
+
+    animation=requestAnimationFrame(stackLoop);
+}
+
+function checkStackWinner(){
+
+    const active=falling.filter(f=>f.active);
+
+    if(active.length<=1){
+
+        running=false;
+
+        let best=-1;
+        let winner=-1;
+
+        for(let i=0;i<players;i++){
+
+            if(stackScore[i]>best){
+
+                best=stackScore[i];
+                winner=i;
+            }
+        }
+
+        setMessage(
+            "🏆 Player "+(winner+1)+
+            " WINS with "+best+" animals!"
+        );
+    }
+}
+
+function drawStack(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="#16213b";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    const laneW=canvas.width/players;
+
+    for(let i=0;i<players;i++){
+
+        const x0=i*laneW;
+
+        ctx.fillStyle=i%2?"#202b48":"#1a2540";
+        ctx.fillRect(x0,0,laneW,canvas.height);
+
+        ctx.fillStyle=colors[i];
+        ctx.font="bold 20px Arial";
+        ctx.fillText("P"+(i+1),x0+10,30);
+
+        for(let j=0;j<stacks[i].length;j++){
+
+            ctx.font="34px Arial";
+            ctx.fillText(
+                ["🐶","🐱","🐼","🐘","🦁"][j%5],
+                stacks[i][j].x-18,
+                450-j*35
+            );
+        }
+
+        const f=falling[i];
+
+        if(f.active){
+
+            ctx.font="38px Arial";
+            ctx.fillText(
+                "🐶",
+                f.x-20,
+                80
+            );
+        }else{
+
+            ctx.font="25px Arial";
+            ctx.fillText(
+                "OUT",
+                x0+laneW/2-20,
+                80
+            );
+        }
+
+        ctx.fillStyle="#fff";
+        ctx.font="bold 18px Arial";
+        ctx.fillText(
+            "Score: "+stackScore[i],
+            x0+10,
+            500
+        );
+    }
+}
+
+
+/* =========================
+   SIMPLE TOUCH LUDO
+========================= */
+
+let ludo={
+    turn:0,
+    dice:1,
+    positions:[],
+    finished:[]
+};
+
+function initLudo(){
+
+    document.getElementById("playerControls").classList.add("hidden");
+
+    const box=document.getElementById("ludoControls");
+    box.classList.remove("hidden");
+
+    box.innerHTML="";
+
+    const roll=document.createElement("button");
+
+    roll.className="action p"+(ludo.turn+1);
+    roll.textContent="🎲 ROLL DICE";
+
+    roll.onclick=()=>{
+        ludoRoll();
+    };
+
+    box.appendChild(roll);
+
+    ludo.turn=0;
+    ludo.dice=1;
+
+    ludo.positions=[];
+
+    for(let i=0;i<players;i++){
+        ludo.positions.push(0);
+    }
+
+    ludo.finished=[];
+
+    running=true;
+
+    setMessage("Player 1's turn — roll the dice!");
+
+    drawLudo();
+}
+
+function ludoRoll(){
+
+    if(gameType!=="ludo")return;
+
+    if(!running)return;
+
+    ludo.dice=Math.floor(Math.random()*6)+1;
+
+    const p=ludo.turn;
+
+    ludo.positions[p]+=ludo.dice;
+
+    if(ludo.positions[p]>=30){
+
+        ludo.positions[p]=30;
+
+        if(!ludo.finished.includes(p)){
+            ludo.finished.push(p);
+        }
+    }
+
+    vibrate(80);
+
+    if(ludo.finished.length===players-1){
+
+        const winner=ludo.finished[0];
+
+        running=false;
+
+        setMessage(
+            "🏆 Player "+(winner+1)+" wins Ludo!"
+        );
+
+        drawLudo();
+        return;
+    }
+
+    do{
+
+        ludo.turn=(ludo.turn+1)%players;
+
+    }while(ludo.finished.includes(ludo.turn));
+
+    setMessage(
+        "Player "+(ludo.turn+1)+
+        "'s turn — previous roll: "+ludo.dice
+    );
+
+    drawLudo();
+}
+
+function drawLudo(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="#e8e8e8";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    const centerX=450;
+    const centerY=260;
+
+    ctx.fillStyle="#333";
+    ctx.font="bold 28px Arial";
+    ctx.textAlign="center";
+
+    ctx.fillText(
+        "LUDO • "+players+" PLAYERS",
+        centerX,
+        40
+    );
+
+    const startX=100;
+    const endX=800;
+    const length=30;
+    const step=(endX-startX)/length;
+
+    /* track */
+
+    for(let i=0;i<=length;i++){
+
+        const x=startX+i*step;
+
+        ctx.fillStyle=i%2?"#ffffff":"#dddddd";
+
+        ctx.fillRect(
+            x-12,
+            centerY-12,
+            24,
+            24
+        );
+
+        ctx.strokeStyle="#999";
+        ctx.strokeRect(
+            x-12,
+            centerY-12,
+            24,
+            24
+        );
+    }
+
+    /* player pieces */
+
+    for(let i=0;i<players;i++){
+
+        const pos=ludo.positions[i];
+
+        const x=startX+pos*step;
+
+        const y=centerY-35-i*22;
+
+        ctx.beginPath();
+        ctx.arc(x,y,16,0,Math.PI*2);
+
+        ctx.fillStyle=colors[i];
+        ctx.fill();
+
+        ctx.strokeStyle="#222";
+        ctx.stroke();
+
+        ctx.fillStyle="#222";
+        ctx.font="bold 13px Arial";
+
+        ctx.fillText(
+            "P"+(i+1),
+            x,
+            y+5
+        );
+    }
+
+    ctx.fillStyle="#222";
+    ctx.font="bold 22px Arial";
+
+    ctx.fillText(
+        "Last Roll: "+ludo.dice,
+        centerX,
+        350
+    );
+
+    ctx.font="bold 20px Arial";
+
+    if(running){
+
+        ctx.fillText(
+            "PLAYER "+(ludo.turn+1)+" TURN",
+            centerX,
+            400
+        );
+    }
+
+    ctx.textAlign="left";
+}
+
+</script>
+
+</body>
+</html>
